@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${curso.titulo} + ' - AcademiaCursos'">Curso</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <div class="nav-left">
+      <a href="/" class="logo">🎓 AcademiaCursos</a>
+      <a th:if="${session.usuarioRol} == 'admin'" href="/admin/dashboard" class="nav-logo-action">Admin</a>
+    </div>
+    <ul>
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/cursos">Catálogo</a></li>
+      <li th:if="${session.alumnoId != null}"><a href="/alumno/mis-cursos">Mis Cursos</a></li>
+      <li th:if="${session.usuarioId} == null"><a href="/login" class="nav-cta">Iniciar Sesión</a></li>
+    </ul>
+    <div class="nav-right">
+      <a th:if="${session.usuarioId} != null" href="/carrito" class="nav-cart">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge"
+              th:if="${session.carrito != null and not #lists.isEmpty(session.carrito)}"
+              th:text="${#lists.size(session.carrito)}">0</span>
+      </a>
+      <div th:if="${session.usuarioId} != null" class="nav-user-dropdown">
+        <button class="nav-user-btn" type="button">
+          <span th:text="${session.usuarioNombre}">Usuario</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="nav-user-menu">
+          <a href="#" data-logout="true">Salir</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container" th:if="${curso != null}">
+    <div class="breadcrumb">
+      <a href="/cursos">Catálogo</a> / <span th:text="${curso.titulo}"></span>
+    </div>
+
+    <div class="detalle-grid">
+      <div>
+        <div class="detalle-img">
+          <img th:if="${curso.imagen}" th:src="${curso.imagen}" th:alt="${curso.titulo}">
+          <span th:unless="${curso.imagen}">📚</span>
+        </div>
+
+        <h1 class="detalle-titulo" th:text="${curso.titulo}">Título</h1>
+        <p class="detalle-desc" th:text="${curso.descripcion}">Descripción</p>
+
+        <div class="lecciones-section" th:if="${not #lists.isEmpty(lecciones)}">
+          <h2>Contenido del Curso</h2>
+          <ul class="lecciones-list">
+            <li class="leccion-item" th:each="leccion : ${lecciones}">
+              <span class="leccion-num" th:text="${leccion.orden}">1</span>
+              <span th:text="${leccion.titulo}">Título</span>
+            </li>
+          </ul>
+        </div>
+        <div class="text-muted mt-16" th:if="${#lists.isEmpty(lecciones)}">No hay lecciones todavía.</div>
+      </div>
+
+      <aside class="sidebar-card">
+        <div class="sidebar-precio"
+             th:text="${curso.precio > 0} ? ('€' + ${#numbers.formatDecimal(curso.precio,1,2)}) : 'Gratis'">€0</div>
+
+        <a th:href="@{/carrito/agregar/{id}(id=${curso.id})}"
+           class="btn btn-block" style="margin-bottom:10px">
+          <i class="fa-solid fa-cart-plus"></i> Añadir al carrito
+        </a>
+        <a th:href="@{/alumno/comprar/{id}(id=${curso.id})}"
+           class="btn btn-ghost btn-block" style="margin-bottom:16px;font-size:.88rem">
+          <i class="fa-solid fa-bolt"></i> Comprar ahora
+        </a>
+
+        <a href="/cursos" class="btn-link" style="display:block;text-align:center;font-size:.85rem">← Volver al catálogo</a>
+
+        <div class="sidebar-meta mt-16">
+          <i class="fa-solid fa-users"></i>
+          <span th:text="${inscritos} + ' alumnos inscritos'" th:if="${inscritos != null}">0 alumnos</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

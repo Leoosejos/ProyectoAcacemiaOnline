@@ -1,0 +1,20 @@
+╔════════════════════ SQL y bases de datos · reto final ═════════════════════╗
+╚════════════════════════════════════════════════════════════════════════════╝
+
+TEMA: Diseño de esquemas relacionales
+Clase 3 · Repaso y reto final
+
+✦ Repaso activo
+En esta tercera clase consolidamos lo aprendido con un repaso y un reto corto. Antes del reto final, el alumno debe ser capaz de explicar con sus palabras qué significan normalización básica, tablas y relaciones y buenas prácticas de modelado.
+
+✦ Errores frecuentes
+Un error habitual es trabajar el tema de forma mecánica, sin entender la relación entre concepto y resultado. También es común no olvidar la condición del JOIN. El cierre de la lección debe servir para detectar esos fallos y corregirlos con ejemplos breves.
+
+✦ Reto propuesto
+Diseña una actividad corta vinculada al curso "SQL y bases de datos" en la que el alumno tenga que usar el tema "Diseño de esquemas relacionales" para resolver una situación concreta. La actividad debe incluir una consigna clara, un resultado esperado y una revisión final del proceso.
+
+✦ Criterio de evaluación
+Se considera que la clase está bien asimilada cuando el alumno entiende el propósito del tema, aplica los pasos con orden y justifica por qué ha tomado cada decisión.
+
+✦ Cierre de la lección
+El objetivo no es memorizar, sino poder ejecutar el tema con seguridad. Con este repaso final, el contenido queda listo para integrarse con el resto del curso.

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de Cursos - AcademiaCursos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <div class="nav-left">
+      <a href="/" class="logo">🎓 AcademiaCursos</a>
+      <a th:if="${session.usuarioRol} == 'admin'" href="/admin/dashboard" class="nav-logo-action">Admin</a>
+    </div>
+    <ul>
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/cursos">Catálogo</a></li>
+      <li th:if="${session.alumnoId != null}"><a href="/alumno/mis-cursos">Mis Cursos</a></li>
+      <li th:if="${session.usuarioId} == null"><a href="/login" class="nav-cta">Iniciar Sesión</a></li>
+    </ul>
+    <div class="nav-right">
+      <a th:if="${session.usuarioId} != null" href="/carrito" class="nav-cart">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge"
+              th:if="${session.carrito != null and not #lists.isEmpty(session.carrito)}"
+              th:text="${#lists.size(session.carrito)}">0</span>
+      </a>
+      <div th:if="${session.usuarioId} != null" class="nav-user-dropdown">
+        <button class="nav-user-btn" type="button">
+          <span th:text="${session.usuarioNombre}">Usuario</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="nav-user-menu">
+          <a href="#" data-logout="true">Salir</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container">
+
+    <!-- Barra de filtros -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <a href="/cursos"
+           th:classappend="${filtroActivo == 'todos'} ? ' active'"
+           class="filter-pill">
+          <i class="fa-solid fa-th-large"></i> Todos
+        </a>
+        <a href="/cursos/recientes"
+           th:classappend="${filtroActivo == 'recientes'} ? ' active'"
+           class="filter-pill">
+          <i class="fa-solid fa-clock"></i> Recientes
+        </a>
+        <a href="/cursos/economicos"
+           th:classappend="${filtroActivo == 'economicos'} ? ' active'"
+           class="filter-pill filter-pill-green">
+          <i class="fa-solid fa-tag"></i> Más Baratos
+        </a>
+      </div>
+
+      <!-- Dropdown multi-categoría -->
+      <div class="cat-dropdown" id="catDropdown">
+        <button class="cat-dropdown-btn" id="catDropdownBtn" type="button">
+          <i class="fa-solid fa-layer-group"></i>
+          <span id="catDropdownLabel">Categoría</span>
+          <i class="fa-solid fa-chevron-down cat-chevron"></i>
+        </button>
+
+        <div class="cat-dropdown-menu" id="catDropdownMenu">
+          <div class="cat-dropdown-header">
+            <span>Filtrar por categoría</span>
+            <button type="button" id="catClearBtn" class="cat-clear-btn">Limpiar</button>
+          </div>
+          <div class="cat-dropdown-divider"></div>
+          <label th:each="cat : ${categorias}" class="cat-dropdown-item">
+            <span class="cat-check-wrap">
+              <input type="checkbox" class="cat-check" th:value="${cat.id}">
+              <span class="cat-checkmark"><i class="fa-solid fa-check"></i></span>
+            </span>
+            <span th:text="${cat.nombre}">Categoría</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-header" style="margin-bottom:14px">
+        <h2 class="section-title" id="cursosTitulo"
+            th:text="${tituloSeccion != null ? tituloSeccion : 'Todos los Cursos'}">
+          Todos los Cursos
+        </h2>
+        <span class="cursos-count" id="cursosCount"></span>
+      </div>
+
+      <div class="cursos-grid" id="cursosGrid" th:if="${not #lists.isEmpty(cursos)}">
+        <div class="curso-card"
+             th:each="curso : ${cursos}"
+             th:attr="data-cat=${curso.categoriaId}">
+          <img th:if="${curso.imagen}" th:src="${curso.imagen}" alt="" class="curso-img">
+          <div th:unless="${curso.imagen}" class="curso-img-placeholder">📚</div>
+          <div class="curso-body">
+            <div class="curso-cat" th:text="${curso.categoriaNombre != null ? curso.categoriaNombre : '—'}">Categoría</div>
+            <h3 class="curso-titulo" th:text="${curso.titulo}">Título</h3>
+            <p class="curso-desc" th:text="${#strings.abbreviate(curso.descripcion, 90)}">Desc</p>
+            <div class="curso-footer">
+              <span class="curso-precio"
+                    th:text="${curso.precio > 0 ? '€' + #numbers.formatDecimal(curso.precio,1,2) : 'Gratis'}"
+                    th:classappend="${curso.precio == 0} ? 'gratis'">€0</span>
+              <div style="display:flex;gap:8px;align-items:center">
+                <a th:href="@{/cursos/{id}(id=${curso.id})}" class="btn btn-sm">Ver</a>
+                <a th:href="@{/carrito/agregar/{id}(id=${curso.id})}" class="btn-comprar" title="Añadir al carrito">
+                  <i class="fa-solid fa-cart-plus"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sin resultados del servidor -->
+      <div class="empty-state" th:if="${#lists.isEmpty(cursos)}">
+        <h2>No hay cursos disponibles</h2>
+        <p>Pronto habrá nuevos cursos disponibles.</p>
+        <a href="/" class="btn">Volver al inicio</a>
+      </div>
+
+      <!-- Sin resultados del filtro cliente (oculto por defecto) -->
+      <div class="empty-state" id="emptyFilter" style="display:none">
+        <i class="fa-solid fa-filter" style="font-size:2.5rem;color:var(--muted);margin-bottom:12px;display:block"></i>
+        <h2>Ningún curso coincide con las categorías seleccionadas</h2>
+        <p>Prueba con otras categorías o <button type="button" id="emptyFilterClear" class="btn btn-ghost btn-sm" style="margin-top:8px">quita el filtro</button></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

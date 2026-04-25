@@ -1,0 +1,21 @@
+╔════════════════════════ Java desde cero · práctica ════════════════════════╗
+╚════════════════════════════════════════════════════════════════════════════╝
+
+TEMA: Introducción a Java
+Clase 2 · Práctica guiada
+
+✦ Puesta en marcha
+En esta segunda clase convertimos la teoría en una práctica guiada y ordenada. El alumno ya conoce la base del tema y ahora debe aplicarlo con orden.
+
+✦ Práctica paso a paso
+1. Preparar un ejercicio centrado en qué es Java y para qué se usa.
+2. Añadir una segunda parte donde aparezca JDK, JRE y compilación.
+3. Cerrar la actividad incorporando estructura de un programa con main.
+
+La práctica debe hacerse de menos a más. Es preferible una actividad corta y bien entendida que una tarea extensa sin comprensión. Durante la explicación se puede pedir al alumno que verbalice qué está haciendo, qué espera obtener y qué resultado sería correcto.
+
+✦ Recomendación docente
+Mientras se desarrolla el ejercicio, conviene remarcar una advertencia típica: evitar confundir clase con objeto. Corregir ese punto a tiempo mejora mucho la autonomía del estudiante.
+
+✦ Mini actividad
+Pide al alumno que replique el ejercicio, cambie un dato o una condición y compare el nuevo resultado. Ese pequeño cambio refuerza la comprensión de Introducción a Java.

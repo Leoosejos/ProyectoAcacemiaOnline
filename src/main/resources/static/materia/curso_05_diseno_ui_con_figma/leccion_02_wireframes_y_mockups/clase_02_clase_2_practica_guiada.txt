@@ -1,0 +1,21 @@
+╔══════════════════════ Diseño UI con Figma · práctica ══════════════════════╗
+╚════════════════════════════════════════════════════════════════════════════╝
+
+TEMA: Wireframes y mockups
+Clase 2 · Práctica guiada
+
+✦ Puesta en marcha
+En esta segunda clase convertimos la teoría en una práctica guiada y ordenada. El alumno ya conoce la base del tema y ahora debe aplicarlo con orden.
+
+✦ Práctica paso a paso
+1. Preparar un ejercicio centrado en estructura low fidelity.
+2. Añadir una segunda parte donde aparezca jerarquía visual.
+3. Cerrar la actividad incorporando paso a diseño más detallado.
+
+La práctica debe hacerse de menos a más. Es preferible una actividad corta y bien entendida que una tarea extensa sin comprensión. Durante la explicación se puede pedir al alumno que verbalice qué está haciendo, qué espera obtener y qué resultado sería correcto.
+
+✦ Recomendación docente
+Mientras se desarrolla el ejercicio, conviene remarcar una advertencia típica: no saturar la interfaz con demasiados elementos. Corregir ese punto a tiempo mejora mucho la autonomía del estudiante.
+
+✦ Mini actividad
+Pide al alumno que replique el ejercicio, cambie un dato o una condición y compare el nuevo resultado. Ese pequeño cambio refuerza la comprensión de Wireframes y mockups.
