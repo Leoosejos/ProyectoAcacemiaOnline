@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categorías - Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <div class="nav-left">
+      <a href="/admin/dashboard" class="logo">🎓 Panel Admin</a>
+      <a href="/" class="nav-logo-action">Ver tienda</a>
+    </div>
+    <ul>
+      <li><a href="/admin/dashboard">Dashboard</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="nav-user-dropdown">
+        <button class="nav-user-btn" type="button">
+          <i class="fa-solid fa-circle-user"></i>
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="nav-user-menu">
+          <a href="#" data-logout="true">Salir</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">Categorías</h1>
+      <a href="/admin/categorias/crear" class="btn"><i class="fa-solid fa-plus"></i> Nueva Categoría</a>
+    </div>
+
+    <table th:if="${not #lists.isEmpty(categorias)}">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Slug</th>
+          <th>Descripción</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="cat : ${categorias}">
+          <td th:text="${cat.id}"></td>
+          <td th:text="${cat.nombre}"></td>
+          <td th:text="${cat.slug}"></td>
+          <td th:text="${#strings.abbreviate(cat.descripcion, 50)}"></td>
+          <td>
+            <div class="acciones">
+              <a th:href="@{/admin/categorias/{id}/editar(id=${cat.id})}" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen"></i></a>
+              <a th:href="@{/admin/categorias/{id}/eliminar(id=${cat.id})}" class="btn btn-sm btn-danger"
+                 onclick="return confirm('¿Eliminar esta categoría?')"><i class="fa-solid fa-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(categorias)}">
+      <h2>No hay categorías aún</h2>
+      <a href="/admin/categorias/crear" class="btn">+ Crear Categoría</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

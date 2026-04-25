@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestionar Lección - Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <a href="/admin/dashboard" class="logo">🎓 Panel Admin</a>
+    <ul>
+      <li><a href="/admin/dashboard">Dashboard</a></li>
+      <li><a href="/admin/cursos">Cursos</a></li>
+      <li><a href="/admin/categorias">Categorías</a></li>
+      <li><a href="/admin/alumnos">Alumnos</a></li>
+      <li><a href="/admin/compras">Compras</a></li>
+      <li><a href="#" data-logout="true" class="nav-cta">Salir</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container" style="max-width:700px">
+    <div class="breadcrumb">
+      <a href="/admin/cursos">Cursos</a> /
+      <a th:href="@{/admin/cursos/{id}/lecciones(id=${leccion.cursoId ?: curso.id})}" th:text="${curso.titulo}">Curso</a> /
+      [[${leccion.id == null ? 'Nueva Lección' : 'Editar Lección'}]]
+    </div>
+    <h1 class="page-title mb-16" th:text="${leccion.id == null ? 'Crear Lección' : 'Editar Lección'}">Lección</h1>
+
+    <div class="form-card">
+      <form th:action="@{/admin/lecciones/guardar}" th:object="${leccion}" method="POST">
+        <input type="hidden" th:field="*{id}">
+        <input type="hidden" th:field="*{cursoId}">
+
+        <div class="form-group">
+          <label for="titulo">Título de la Lección</label>
+          <input type="text" id="titulo" th:field="*{titulo}" required>
+        </div>
+        <div class="form-group">
+          <label for="urlVideo">URL del Video</label>
+          <input type="url" id="urlVideo" th:field="*{urlVideo}" placeholder="https://www.youtube.com/embed/...">
+        </div>
+        <div class="form-group">
+          <label for="rutaMateria">Ruta de Contenido</label>
+          <input type="text" id="rutaMateria" th:field="*{rutaMateria}"
+                 placeholder="ej: curso_01_java_desde_cero/leccion_01_introduccion_a_java">
+          <small class="form-hint">Subcarpeta dentro de /static/materia/ con las clases de esta lección</small>
+        </div>
+        <div class="form-group">
+          <label for="orden">Orden en el Curso</label>
+          <input type="number" id="orden" th:field="*{orden}" min="1" required>
+        </div>
+
+        <div class="form-buttons">
+          <button type="submit" class="btn">Guardar Lección</button>
+          <a th:href="@{/admin/cursos/{id}/lecciones(id=${leccion.cursoId ?: curso.id})}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>
