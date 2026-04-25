@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Cursos - AcademiaCursos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <div class="nav-left">
+      <a href="/" class="logo">🎓 AcademiaCursos</a>
+    </div>
+    <ul>
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/cursos">Catálogo</a></li>
+      <li><a href="/alumno/mis-cursos">Mis Cursos</a></li>
+      <li><a href="/alumno/progreso">Mi Progreso</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="/carrito" class="nav-cart">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge"
+              th:if="${session.carrito != null and not #lists.isEmpty(session.carrito)}"
+              th:text="${#lists.size(session.carrito)}">0</span>
+      </a>
+      <div class="nav-user-dropdown">
+        <button class="nav-user-btn" type="button">
+          <span th:text="${session.usuarioNombre}">Usuario</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="nav-user-menu">
+          <a href="#" data-logout="true">Salir</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container">
+    <h1 class="section-title">Mis Cursos</h1>
+
+    <div class="cursos-grid" th:if="${not #lists.isEmpty(cursos)}">
+      <div class="curso-card" th:each="curso : ${cursos}">
+        <img th:if="${curso.imagen}" th:src="${curso.imagen}" alt="" class="curso-img">
+        <div th:unless="${curso.imagen}" class="curso-img-placeholder">📚</div>
+        <div class="curso-body">
+          <h3 class="curso-titulo" th:text="${curso.titulo}">Título</h3>
+          <p class="curso-desc" th:text="${#strings.abbreviate(curso.descripcion, 90)}">Desc</p>
+          <div class="progress-label">
+            <span>Progreso</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+          <div class="curso-footer mt-16">
+            <a th:href="@{/alumno/curso/{id}/lecciones(id=${curso.id})}" class="btn btn-sm">
+              <i class="fa-solid fa-play"></i> Continuar
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(cursos)}">
+      <h2>No estás inscrito en ningún curso</h2>
+      <p>Explora el catálogo y encuentra tu próximo aprendizaje.</p>
+      <a href="/cursos" class="btn">Explorar Cursos</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

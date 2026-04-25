@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="'Comprar: ' + ${curso.titulo}">Comprar Curso</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <a href="/" class="logo">🎓 AcademiaCursos</a>
+    <ul>
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/cursos">Catálogo</a></li>
+      <li><a href="/alumno/mis-cursos">Mis Cursos</a></li>
+      <li>
+        <a href="/carrito" class="nav-cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="cart-badge"
+                th:if="${session.carrito != null and not #lists.isEmpty(session.carrito)}"
+                th:text="${#lists.size(session.carrito)}">0</span>
+        </a>
+      </li>
+      <li>
+        <span class="nav-username" th:text="${session.usuarioNombre}"></span>
+        <a href="#" data-logout="true" class="nav-cta">Salir</a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container" style="max-width:680px">
+
+    <div class="breadcrumb">
+      <a href="/cursos">Catálogo</a> /
+      <a th:href="@{/cursos/{id}(id=${curso.id})}" th:text="${curso.titulo}">Curso</a> /
+      Confirmar compra
+    </div>
+
+    <h1 class="section-title">Confirmar Compra</h1>
+
+    <!-- Resumen del curso -->
+    <div class="form-card mb-16" style="display:flex;gap:20px;align-items:center">
+      <div class="curso-img-placeholder" style="width:80px;height:80px;border-radius:10px;flex-shrink:0;font-size:2rem">📚</div>
+      <div style="flex:1">
+        <div class="curso-titulo" th:text="${curso.titulo}">Título</div>
+        <div class="curso-desc" th:text="${curso.descripcion != null ? #strings.abbreviate(curso.descripcion,100) : ''}">Desc</div>
+      </div>
+      <div class="curso-precio" style="font-size:1.5rem;white-space:nowrap"
+           th:text="${curso.precio > 0 ? '€' + #numbers.formatDecimal(curso.precio,1,2) : 'Gratis'}">€0</div>
+    </div>
+
+    <!-- Tarjetas disponibles -->
+    <div class="form-card mb-16" th:if="${not #lists.isEmpty(tarjetas)}">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;color:var(--text)">
+        <i class="fa-solid fa-credit-card"></i> Método de pago
+      </h3>
+      <div th:each="t : ${tarjetas}"
+           style="display:flex;align-items:center;gap:12px;padding:12px;border:2px solid #d4e9f7;border-radius:8px;margin-bottom:8px">
+        <i class="fa-solid fa-credit-card" style="color:var(--blue);font-size:1.3rem"></i>
+        <div>
+          <div style="font-weight:600;font-size:.92rem" th:text="${t.getNumeroEnmascarado()}">****1234</div>
+          <div class="small" th:text="${t.nombreTitular} + ' · Vence ' + ${t.fechaVencimiento}">Titular</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sin tarjeta -->
+    <div class="form-card mb-16" th:if="${#lists.isEmpty(tarjetas)}"
+         style="text-align:center;border:2px dashed #d4e9f7">
+      <i class="fa-solid fa-credit-card" style="font-size:2rem;color:var(--muted);margin-bottom:10px"></i>
+      <p class="text-muted" style="margin-bottom:4px">No tienes tarjetas de crédito registradas.</p>
+      <p class="small">Contacta con soporte para añadir una tarjeta.</p>
+    </div>
+
+    <!-- Botones -->
+    <form th:action="@{/alumno/comprar/{id}(id=${curso.id})}" method="POST">
+      <div style="display:flex;gap:12px;align-items:center">
+        <button type="submit" class="btn" th:disabled="${#lists.isEmpty(tarjetas)}"
+                style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;font-size:1rem">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span th:text="${curso.precio > 0 ? 'Pagar €' + #numbers.formatDecimal(curso.precio,1,2) : 'Inscribirse gratis'}">Comprar</span>
+        </button>
+        <a th:href="@{/cursos/{id}(id=${curso.id})}" class="btn-link">
+          <i class="fa-solid fa-arrow-left"></i> Cancelar
+        </a>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Carrito - AcademiaCursos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <div class="nav-left">
+      <a href="/" class="logo">🎓 AcademiaCursos</a>
+      <a th:if="${session.usuarioRol} == 'admin'" href="/admin/dashboard" class="nav-logo-action">Admin</a>
+    </div>
+    <ul>
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/cursos">Catálogo</a></li>
+      <li th:if="${session.alumnoId != null}"><a href="/alumno/mis-cursos">Mis Cursos</a></li>
+      <li th:if="${session.usuarioId} == null"><a href="/login" class="nav-cta">Iniciar Sesión</a></li>
+    </ul>
+    <div class="nav-right">
+      <a th:if="${session.usuarioId} != null" href="/carrito" class="nav-cart nav-cart-active">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge" th:if="${not #lists.isEmpty(cursos)}"
+              th:text="${#lists.size(cursos)}">0</span>
+      </a>
+      <div th:if="${session.usuarioId} != null" class="nav-user-dropdown">
+        <button class="nav-user-btn" type="button">
+          <span th:text="${session.usuarioNombre}">Usuario</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="nav-user-menu">
+          <a href="#" data-logout="true">Salir</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container" style="max-width:780px">
+    <h1 class="section-title" style="margin-bottom:22px">
+      <i class="fa-solid fa-cart-shopping" style="color:var(--blue);margin-right:8px"></i>Mi Carrito
+    </h1>
+
+    <div th:if="${not #lists.isEmpty(cursos)}">
+
+      <div th:each="curso : ${cursos}" class="carrito-item">
+        <div class="carrito-img curso-img-placeholder">📚</div>
+        <div class="carrito-info">
+          <div class="curso-titulo" th:text="${curso.titulo}">Título</div>
+          <div class="small text-muted"
+               th:text="${curso.descripcion != null ? #strings.abbreviate(curso.descripcion, 80) : ''}">Desc</div>
+        </div>
+        <div class="curso-precio" style="white-space:nowrap;flex-shrink:0"
+             th:text="${curso.precio > 0 ? '€' + #numbers.formatDecimal(curso.precio,1,2) : 'Gratis'}">€0</div>
+        <form th:action="@{/carrito/eliminar/{id}(id=${curso.id})}" method="post">
+          <button type="submit" class="btn btn-sm btn-danger" title="Quitar del carrito">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </form>
+      </div>
+
+      <div class="carrito-summary">
+        <div class="carrito-total">
+          <span>Total</span>
+          <span class="curso-precio"
+                th:text="${total > 0 ? '€' + #numbers.formatDecimal(total,1,2) : 'Gratis'}">€0</span>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(tarjetas)}" class="mb-16">
+          <div class="small text-muted" style="margin-bottom:8px">
+            <i class="fa-solid fa-credit-card"></i> Método de pago
+          </div>
+          <div th:each="t : ${tarjetas}" class="tarjeta-item">
+            <i class="fa-solid fa-credit-card" style="color:var(--blue)"></i>
+            <span style="font-weight:600" th:text="${t.getNumeroEnmascarado()}">****1234</span>
+            <span class="small text-muted" th:text="' · ' + ${t.nombreTitular}"></span>
+          </div>
+        </div>
+
+        <div class="info-box mb-16" th:if="${#lists.isEmpty(tarjetas)}">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Sin tarjeta de crédito registrada. Contacta con soporte para añadir una.
+        </div>
+
+        <form th:if="${session.alumnoId != null}" action="/carrito/checkout" method="post">
+          <button type="submit" class="btn btn-block"
+                  th:disabled="${#lists.isEmpty(tarjetas)}"
+                  style="font-size:1rem;padding:14px;margin-bottom:10px">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span th:text="${total > 0 ? 'Confirmar compra · €' + #numbers.formatDecimal(total,1,2) : 'Inscribirse gratis'}">Comprar</span>
+          </button>
+        </form>
+
+        <div th:if="${session.alumnoId == null}" style="margin-bottom:10px">
+          <a href="/login" class="btn btn-block" style="font-size:1rem;padding:14px;text-align:center">
+            Inicia sesión para comprar
+          </a>
+        </div>
+
+        <a href="/cursos" class="btn-link" style="display:block;text-align:center;font-size:.87rem">
+          ← Seguir comprando
+        </a>
+      </div>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(cursos)}">
+      <i class="fa-solid fa-cart-shopping" style="font-size:2.5rem;color:var(--muted);margin-bottom:12px;display:block"></i>
+      <h2>Tu carrito está vacío</h2>
+      <p>Explora el catálogo y añade cursos.</p>
+      <a href="/cursos" class="btn mt-16">Explorar Cursos</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${curso.titulo} + ' - Lecciones'">Lecciones</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/crema.css}" href="/css/crema.css">
+</head>
+<body>
+
+<header class="header-wrap">
+  <nav class="nav-pill">
+    <a href="/" class="logo">🎓 AcademiaCursos</a>
+    <ul>
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/cursos">Catálogo</a></li>
+      <li><a href="/alumno/mis-cursos">Mis Cursos</a></li>
+      <li>
+        <a href="/carrito" class="nav-cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="cart-badge"
+                th:if="${session.carrito != null and not #lists.isEmpty(session.carrito)}"
+                th:text="${#lists.size(session.carrito)}">0</span>
+        </a>
+      </li>
+      <li>
+        <span class="nav-username" th:text="${session.usuarioNombre}"></span>
+        <a href="#" data-logout="true" class="nav-cta">Salir</a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<div class="page-body">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/alumno/mis-cursos">Mis Cursos</a> / <span th:text="${curso.titulo}"></span>
+    </div>
+
+    <div class="progreso-section">
+      <div class="progress-label">
+        <strong th:text="${curso.titulo}">Curso</strong>
+        <span th:text="${#numbers.formatDecimal(porcentaje,1,0)} + '%'">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" th:style="'width:' + ${porcentaje} + '%'"></div>
+      </div>
+    </div>
+
+    <div th:if="${leccionActual != null}" class="lecciones-layout">
+
+      <div>
+        <h2 class="leccion-titulo-actual" th:text="${leccionActual.titulo}">Título de la lección</h2>
+
+        <div class="video-wrap">
+          <iframe th:if="${leccionActual.urlVideo != null}"
+                  th:src="${leccionActual.urlVideo}" allowfullscreen></iframe>
+          <div th:unless="${leccionActual.urlVideo != null}" style="text-align:center;color:#cde6f7">
+            <i class="fa-solid fa-circle-play" style="font-size:3.2rem;display:block;margin-bottom:10px"></i>
+            <span style="font-size:.9rem">Sin video disponible</span>
+          </div>
+        </div>
+
+        <!-- Pestañas de contenido textual -->
+        <div th:if="${clase1 != null or preguntas != null}" class="content-tabs-section">
+          <div class="content-tabs-bar">
+            <button id="tab-clase1" class="content-tab active" onclick="mostrarTab('clase1')">Clase 1</button>
+            <button id="tab-clase2" class="content-tab" onclick="mostrarTab('clase2')">Clase 2</button>
+            <button id="tab-clase3" class="content-tab" onclick="mostrarTab('clase3')">Clase 3</button>
+            <button id="tab-eval" class="content-tab" onclick="mostrarTab('eval')">Prueba</button>
+          </div>
+          <div class="content-tab-body">
+            <div id="content-clase1" class="content-pane">
+              <pre class="clase-texto" th:text="${clase1}"></pre>
+            </div>
+            <div id="content-clase2" class="content-pane" style="display:none">
+              <pre class="clase-texto" th:text="${clase2}"></pre>
+            </div>
+            <div id="content-clase3" class="content-pane" style="display:none">
+              <pre class="clase-texto" th:text="${clase3}"></pre>
+            </div>
+
+            <!-- PRUEBA INTERACTIVA -->
+            <div id="content-eval" class="content-pane" style="display:none">
+
+              <!-- Resultado tras enviar -->
+              <div th:if="${quizNota != null}" class="quiz-result-card">
+                <div class="quiz-result-icon"
+                     th:classappend="${quizNota >= 5 ? ' pass' : ' fail'}">
+                  <i class="fa-solid"
+                     th:classappend="${quizNota >= 5 ? ' fa-circle-check' : ' fa-circle-xmark'}"></i>
+                </div>
+                <div class="quiz-result-nota"
+                     th:text="${#numbers.formatDecimal(quizNota,1,1)} + ' / 10'">0 / 10</div>
+                <div class="quiz-result-label"
+                     th:text="${quizNota >= 9 ? 'Sobresaliente' :
+                                quizNota >= 7 ? 'Notable' :
+                                quizNota >= 5 ? 'Aprobado' : 'Suspenso'}">-</div>
+                <div class="quiz-result-detail"
+                     th:text="${quizCorrectas} + ' de ' + ${quizTotal} + ' preguntas correctas en el test'">-</div>
+                <button class="btn btn-ghost btn-sm" style="margin-top:18px"
+                        onclick="location.reload()">
+                  <i class="fa-solid fa-rotate-left"></i> Reintentar
+                </button>
+              </div>
+
+              <!-- Formulario del quiz -->
+              <div th:if="${preguntas != null and quizNota == null}">
+                <form th:action="@{/alumno/leccion/{id}/quiz(id=${leccionActual.id})}"
+                      method="post" class="quiz-form">
+                  <input type="hidden" name="cursoId" th:value="${curso.id}">
+
+                  <div class="quiz-seccion-titulo">Parte A &middot; Tipo Test</div>
+
+                  <div th:each="p : ${preguntas}" th:if="${p.tipo == 'TEST'}" class="quiz-pregunta">
+                    <div class="quiz-pregunta-header">
+                      <span class="quiz-num" th:text="${p.numero}">1</span>
+                      <span class="quiz-texto" th:text="${p.texto}">Pregunta</span>
+                    </div>
+                    <div class="quiz-opciones">
+                      <label th:each="op : ${p.opciones}" class="quiz-opcion">
+                        <input type="radio"
+                               th:name="'q' + ${p.numero}"
+                               th:value="${op.key}">
+                        <span class="quiz-letra" th:text="${op.key}">A</span>
+                        <span th:text="${op.value}">Opción</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="quiz-seccion-titulo" style="margin-top:28px">Parte B &middot; Desarrollo</div>
+
+                  <div th:each="p : ${preguntas}" th:if="${p.tipo == 'DESARROLLO'}" class="quiz-pregunta">
+                    <div class="quiz-pregunta-header">
+                      <span class="quiz-num" th:text="${p.numero}">9</span>
+                      <span class="quiz-texto" th:text="${p.texto}">Pregunta</span>
+                    </div>
+                    <textarea class="quiz-textarea"
+                              th:name="'r' + ${p.numero}"
+                              rows="3"
+                              placeholder="Escribe tu respuesta..."></textarea>
+                  </div>
+
+                  <div class="quiz-submit-bar">
+                    <button type="submit" class="btn">
+                      Enviar prueba <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div th:if="${preguntas == null}"
+                   style="padding:18px;color:var(--muted);font-size:.9rem">
+                Sin prueba de evaluación disponible para esta lección.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="leccion-nav-bar">
+          <a th:if="${leccionAnterior != null}"
+             th:href="@{/alumno/curso/{cid}/lecciones(cid=${curso.id},leccionId=${leccionAnterior.id})}"
+             class="btn btn-ghost btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Anterior
+          </a>
+          <span th:if="${leccionAnterior == null}"></span>
+
+          <form th:if="${!completadas.contains(leccionActual.id)}"
+                th:action="@{/alumno/leccion/{id}/completar(id=${leccionActual.id})}"
+                method="post" style="display:inline">
+            <input type="hidden" name="cursoId" th:value="${curso.id}">
+            <button type="submit" class="btn btn-green btn-sm">
+              <i class="fa-solid fa-check"></i> Marcar completada
+            </button>
+          </form>
+          <form th:if="${completadas.contains(leccionActual.id)}"
+                th:action="@{/alumno/leccion/{id}/descompletar(id=${leccionActual.id})}"
+                method="post" style="display:inline">
+            <input type="hidden" name="cursoId" th:value="${curso.id}">
+            <button type="submit" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-rotate-left"></i> Desmarcar
+            </button>
+          </form>
+
+          <a th:if="${leccionSiguiente != null}"
+             th:href="@{/alumno/curso/{cid}/lecciones(cid=${curso.id},leccionId=${leccionSiguiente.id})}"
+             class="btn btn-sm">
+            Siguiente <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <span th:if="${leccionSiguiente == null}"></span>
+        </div>
+      </div>
+
+      <div class="sidebar-content">
+        <div class="sidebar-titulo">📚 Contenido del curso</div>
+        <ul class="lecciones-list" th:if="${not #lists.isEmpty(lecciones)}">
+          <li th:each="leccion : ${lecciones}"
+              class="leccion-item"
+              th:classappend="${(completadas.contains(leccion.id) ? 'completed ' : '') + (leccion.id == leccionActual.id ? 'active' : '')}">
+            <span class="leccion-num" th:text="${leccion.orden}">1</span>
+            <a th:href="@{/alumno/curso/{cid}/lecciones(cid=${curso.id},leccionId=${leccion.id})}"
+               th:text="${leccion.titulo}"
+               class="leccion-link">Título</a>
+            <span class="leccion-check" th:if="${completadas.contains(leccion.id)}">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </li>
+        </ul>
+        <div class="text-muted small" th:if="${#lists.isEmpty(lecciones)}">Sin lecciones aún.</div>
+      </div>
+    </div>
+
+    <div th:if="${leccionActual == null}" class="empty-state">
+      <h2>No hay lecciones en este curso todavía.</h2>
+      <a href="/alumno/mis-cursos" class="btn mt-16">← Mis Cursos</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 AcademiaCursos. Todos los derechos reservados.</p>
+</footer>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+<script th:if="${quizNota != null}">
+document.addEventListener('DOMContentLoaded', function() { mostrarTab('eval'); });
+</script>
+<script>
+function mostrarTab(nombre) {
+  var tabs = ['clase1', 'clase2', 'clase3', 'eval'];
+  tabs.forEach(function(t) {
+    var pane = document.getElementById('content-' + t);
+    var btn  = document.getElementById('tab-' + t);
+    if (pane) pane.style.display = (t === nombre) ? '' : 'none';
+    if (btn)  btn.classList.toggle('active', t === nombre);
+  });
+}
+</script>
+</body>
+</html>
